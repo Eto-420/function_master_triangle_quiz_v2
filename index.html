@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>代表角の三角比ブラッシュアップクイズ</title>
+  <style>
+    :root {
+      --bg: #f6f7fb;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --primary: #2563eb;
+      --primary-dark: #1d4ed8;
+      --correct: #16a34a;
+      --wrong: #dc2626;
+      --warning: #f59e0b;
+      --border: #e5e7eb;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+    }
+
+    .app {
+      width: min(760px, 100%);
+      background: var(--card);
+      border-radius: 20px;
+      box-shadow: 0 20px 50px rgba(15, 23, 42, 0.12);
+      padding: 28px;
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      font-size: clamp(24px, 4vw, 34px);
+      line-height: 1.2;
+    }
+
+    .lead {
+      margin: 0 0 20px;
+      color: var(--muted);
+      line-height: 1.7;
+    }
+
+    .status {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-bottom: 22px;
+    }
+
+    .status-box {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      background: #fafafa;
+      text-align: center;
+    }
+
+    .status-box span {
+      display: block;
+      color: var(--muted);
+      font-size: 13px;
+      margin-bottom: 4px;
+    }
+
+    .status-box strong {
+      font-size: 22px;
+    }
+
+    .timer-box strong {
+      color: var(--primary);
+    }
+
+    .timer-box.danger strong {
+      color: var(--wrong);
+    }
+
+    .progress {
+      height: 10px;
+      border-radius: 999px;
+      background: #e5e7eb;
+      overflow: hidden;
+      margin-bottom: 18px;
+    }
+
+    .progress-bar {
+      height: 100%;
+      width: 100%;
+      background: var(--primary);
+      transition: width 0.3s linear;
+    }
+
+    .progress-bar.danger {
+      background: var(--wrong);
+    }
+
+    .question-card {
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 22px;
+      background: #fff;
+      margin-bottom: 18px;
+    }
+
+    .question-label {
+      color: var(--muted);
+      font-weight: 700;
+      font-size: 14px;
+      margin-bottom: 10px;
+    }
+
+    .question {
+      font-size: clamp(24px, 5vw, 42px);
+      font-weight: 800;
+      text-align: center;
+      margin: 12px 0 8px;
+      line-height: 1.35;
+    }
+
+    .sub {
+      text-align: center;
+      color: var(--muted);
+      margin: 0;
+      font-size: 15px;
+    }
+
+    .choices {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-top: 18px;
+    }
+
+    button {
+      font: inherit;
+      cursor: pointer;
+    }
+
+    .choice {
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      background: white;
+      padding: 16px 12px;
+      font-size: 24px;
+      font-weight: 700;
+      transition: 0.15s;
+      min-height: 64px;
+    }
+
+    .choice:hover:not(:disabled) {
+      border-color: var(--primary);
+      transform: translateY(-1px);
+    }
+
+    .choice:disabled {
+      cursor: default;
+      opacity: 0.95;
+    }
+
+    .choice.correct {
+      border-color: var(--correct);
+      background: #ecfdf5;
+      color: var(--correct);
+    }
+
+    .choice.wrong {
+      border-color: var(--wrong);
+      background: #fef2f2;
+      color: var(--wrong);
+    }
+
+    .feedback {
+      min-height: 54px;
+      border-radius: 14px;
+      padding: 14px 16px;
+      line-height: 1.6;
+      background: #f9fafb;
+      border: 1px solid var(--border);
+      margin-bottom: 16px;
+    }
+
+    .feedback.correct-text {
+      border-color: #bbf7d0;
+      background: #f0fdf4;
+      color: #166534;
+      font-weight: 700;
+    }
+
+    .feedback.wrong-text {
+      border-color: #fecaca;
+      background: #fef2f2;
+      color: #991b1b;
+      font-weight: 700;
+    }
+
+    .feedback.timeup-text {
+      border-color: #fed7aa;
+      background: #fff7ed;
+      color: #9a3412;
+      font-weight: 700;
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .primary-btn,
+    .secondary-btn {
+      border: 0;
+      border-radius: 999px;
+      padding: 12px 18px;
+      font-weight: 800;
+    }
+
+    .primary-btn {
+      background: var(--primary);
+      color: white;
+    }
+
+    .primary-btn:hover {
+      background: var(--primary-dark);
+    }
+
+    .secondary-btn {
+      background: #e5e7eb;
+      color: var(--text);
+    }
+
+    .settings {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      color: var(--muted);
+      flex-wrap: wrap;
+    }
+
+    select {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 10px;
+      background: white;
+      color: var(--text);
+      font: inherit;
+    }
+
+    .result {
+      display: none;
+      border: 2px solid var(--primary);
+      border-radius: 18px;
+      padding: 22px;
+      text-align: center;
+      background: #eff6ff;
+      margin-bottom: 18px;
+    }
+
+    .result.show {
+      display: block;
+    }
+
+    .result h2 {
+      margin: 0 0 8px;
+      font-size: 28px;
+    }
+
+    .result .score {
+      font-size: 44px;
+      font-weight: 900;
+      margin: 8px 0;
+    }
+
+    .formula-help {
+      margin-top: 18px;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.7;
+    }
+
+    @media (max-width: 640px) {
+      .app {
+        padding: 20px;
+      }
+
+      .status {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .choices {
+        grid-template-columns: 1fr;
+      }
+
+      .controls {
+        display: block;
+      }
+
+      .settings {
+        margin-bottom: 12px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <h1>代表角の三角比ブラッシュアップクイズ</h1>
+    <p class="lead">
+      0°から360°までの代表角をラジアンで表示します。
+      5問を1セットとして、各問題20秒以内に答えましょう。
+    </p>
+
+    <section class="status" aria-label="成績">
+      <div class="status-box">
+        <span>現在の問題</span>
+        <strong><span id="questionNumber">1</span>/5</strong>
+      </div>
+      <div class="status-box">
+        <span>正解</span>
+        <strong id="correct">0</strong>
+      </div>
+      <div class="status-box">
+        <span>正答率</span>
+        <strong id="rate">0%</strong>
+      </div>
+      <div class="status-box timer-box" id="timerBox">
+        <span>残り時間</span>
+        <strong><span id="timeLeft">20</span>s</strong>
+      </div>
+    </section>
+
+    <div class="progress" aria-label="残り時間バー">
+      <div id="progressBar" class="progress-bar"></div>
+    </div>
+
+    <section id="result" class="result">
+      <h2>結果</h2>
+      <div class="score"><span id="finalScore">0</span>/5</div>
+      <p id="resultMessage">もう一度挑戦しましょう。</p>
+    </section>
+
+    <section class="question-card" id="questionCard">
+      <div class="question-label">次の値を選びなさい</div>
+      <div id="question" class="question">---</div>
+      <p id="degreeHint" class="sub"></p>
+
+      <div id="choices" class="choices"></div>
+    </section>
+
+    <div id="feedback" class="feedback">
+      答えを選ぶと解説が表示されます。
+    </div>
+
+    <section class="controls">
+      <div class="settings">
+        <label for="mode">出題範囲：</label>
+        <select id="mode">
+          <option value="all">sin・cos・tan</option>
+          <option value="sin">sinのみ</option>
+          <option value="cos">cosのみ</option>
+          <option value="tan">tanのみ</option>
+        </select>
+
+        <label>
+          <input type="checkbox" id="showDegree" />
+          度数法ヒントを表示
+        </label>
+      </div>
+
+      <div>
+        <button class="secondary-btn" id="restartBtn">最初から</button>
+        <button class="primary-btn" id="nextBtn">次の問題</button>
+      </div>
+    </section>
+
+    <p class="formula-help">
+      収録角：
+      0, π/6, π/4, π/3, π/2, 2π/3, 3π/4, 5π/6,
+      π, 7π/6, 5π/4, 4π/3, 3π/2, 5π/3, 7π/4, 11π/6, 2π
+    </p>
+  </main>
+
+  <script>
+    const QUESTION_LIMIT = 5;
+    const TIME_LIMIT = 20;
+
+    const angles = [
+      { deg: 0,   rad: "0",        sin: "0",       cos: "1",        tan: "0" },
+      { deg: 30,  rad: "π/6",      sin: "1/2",     cos: "√3/2",     tan: "√3/3" },
+      { deg: 45,  rad: "π/4",      sin: "√2/2",    cos: "√2/2",     tan: "1" },
+      { deg: 60,  rad: "π/3",      sin: "√3/2",    cos: "1/2",      tan: "√3" },
+      { deg: 90,  rad: "π/2",      sin: "1",       cos: "0",        tan: "定義なし" },
+      { deg: 120, rad: "2π/3",     sin: "√3/2",    cos: "-1/2",     tan: "-√3" },
+      { deg: 135, rad: "3π/4",     sin: "√2/2",    cos: "-√2/2",    tan: "-1" },
+      { deg: 150, rad: "5π/6",     sin: "1/2",     cos: "-√3/2",    tan: "-√3/3" },
+      { deg: 180, rad: "π",        sin: "0",       cos: "-1",       tan: "0" },
+      { deg: 210, rad: "7π/6",     sin: "-1/2",    cos: "-√3/2",    tan: "√3/3" },
+      { deg: 225, rad: "5π/4",     sin: "-√2/2",   cos: "-√2/2",    tan: "1" },
+      { deg: 240, rad: "4π/3",     sin: "-√3/2",   cos: "-1/2",     tan: "√3" },
+      { deg: 270, rad: "3π/2",     sin: "-1",      cos: "0",        tan: "定義なし" },
+      { deg: 300, rad: "5π/3",     sin: "-√3/2",   cos: "1/2",      tan: "-√3" },
+      { deg: 315, rad: "7π/4",     sin: "-√2/2",   cos: "√2/2",     tan: "-1" },
+      { deg: 330, rad: "11π/6",    sin: "-1/2",    cos: "√3/2",     tan: "-√3/3" },
+      { deg: 360, rad: "2π",       sin: "0",       cos: "1",        tan: "0" }
+    ];
+
+    const values = [
+      "-1", "-√3/2", "-√2/2", "-1/2", "-√3/3",
+      "0", "√3/3", "1/2", "√2/2", "√3/2", "1", "√3", "-√3",
+      "定義なし"
+    ];
+
+    const questionNumberEl = document.getElementById("questionNumber");
+    const questionEl = document.getElementById("question");
+    const degreeHintEl = document.getElementById("degreeHint");
+    const choicesEl = document.getElementById("choices");
+    const feedbackEl = document.getElementById("feedback");
+    const correctEl = document.getElementById("correct");
+    const rateEl = document.getElementById("rate");
+    const timeLeftEl = document.getElementById("timeLeft");
+    const timerBoxEl = document.getElementById("timerBox");
+    const progressBarEl = document.getElementById("progressBar");
+    const nextBtn = document.getElementById("nextBtn");
+    const restartBtn = document.getElementById("restartBtn");
+    const modeEl = document.getElementById("mode");
+    const showDegreeEl = document.getElementById("showDegree");
+    const resultEl = document.getElementById("result");
+    const finalScoreEl = document.getElementById("finalScore");
+    const resultMessageEl = document.getElementById("resultMessage");
+    const questionCardEl = document.getElementById("questionCard");
+
+    let current = null;
+    let questionNumber = 1;
+    let correctCount = 0;
+    let timeLeft = TIME_LIMIT;
+    let timerId = null;
+    let quizFinished = false;
+
+    function shuffle(array) {
+      const copied = [...array];
+      for (let i = copied.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copied[i], copied[j]] = [copied[j], copied[i]];
+      }
+      return copied;
+    }
+
+    function randomItem(array) {
+      return array[Math.floor(Math.random() * array.length)];
+    }
+
+    function makeChoices(answer) {
+      const distractors = shuffle(values.filter(v => v !== answer)).slice(0, 3);
+      return shuffle([answer, ...distractors]);
+    }
+
+    function updateStats() {
+      questionNumberEl.textContent = Math.min(questionNumber, QUESTION_LIMIT);
+      correctEl.textContent = correctCount;
+      const answered = questionNumber - 1 + (current && current.answered ? 1 : 0);
+      const rate = answered === 0 ? 0 : Math.round((correctCount / answered) * 100);
+      rateEl.textContent = `${rate}%`;
+    }
+
+    function updateTimerView() {
+      timeLeftEl.textContent = timeLeft;
+      const percent = Math.max(0, (timeLeft / TIME_LIMIT) * 100);
+      progressBarEl.style.width = `${percent}%`;
+
+      const danger = timeLeft <= 5;
+      timerBoxEl.classList.toggle("danger", danger);
+      progressBarEl.classList.toggle("danger", danger);
+    }
+
+    function stopTimer() {
+      if (timerId !== null) {
+        clearInterval(timerId);
+        timerId = null;
+      }
+    }
+
+    function startTimer() {
+      stopTimer();
+      timeLeft = TIME_LIMIT;
+      updateTimerView();
+
+      timerId = setInterval(() => {
+        timeLeft--;
+        updateTimerView();
+
+        if (timeLeft <= 0) {
+          stopTimer();
+          handleTimeUp();
+        }
+      }, 1000);
+    }
+
+    function newQuestion() {
+      if (questionNumber > QUESTION_LIMIT) {
+        finishQuiz();
+        return;
+      }
+
+      quizFinished = false;
+      resultEl.classList.remove("show");
+      questionCardEl.style.display = "block";
+      nextBtn.disabled = false;
+      nextBtn.textContent = questionNumber === QUESTION_LIMIT ? "結果を見る" : "次の問題";
+
+      const mode = modeEl.value;
+      const functions = mode === "all" ? ["sin", "cos", "tan"] : [mode];
+
+      const angle = randomItem(angles);
+      const func = randomItem(functions);
+      const answer = angle[func];
+
+      current = { angle, func, answer, answered: false };
+
+      questionEl.innerHTML = `${func} ${angle.rad}`;
+      degreeHintEl.textContent = showDegreeEl.checked ? `ヒント：${angle.deg}°` : "";
+
+      choicesEl.innerHTML = "";
+      makeChoices(answer).forEach(choice => {
+        const button = document.createElement("button");
+        button.className = "choice";
+        button.textContent = choice;
+        button.addEventListener("click", () => checkAnswer(button, choice));
+        choicesEl.appendChild(button);
+      });
+
+      feedbackEl.className = "feedback";
+      feedbackEl.textContent = "答えを選ぶと解説が表示されます。";
+      updateStats();
+      startTimer();
+    }
+
+    function disableChoicesAndShowAnswer() {
+      const buttons = [...document.querySelectorAll(".choice")];
+      buttons.forEach(btn => {
+        btn.disabled = true;
+        if (btn.textContent === current.answer) {
+          btn.classList.add("correct");
+        }
+      });
+    }
+
+    function checkAnswer(button, choice) {
+      if (!current || current.answered || quizFinished) return;
+
+      stopTimer();
+      current.answered = true;
+      disableChoicesAndShowAnswer();
+
+      if (choice === current.answer) {
+        correctCount++;
+        button.classList.add("correct");
+        feedbackEl.className = "feedback correct-text";
+        feedbackEl.textContent =
+          `正解！ ${current.func} ${current.angle.rad} = ${current.answer} です。`;
+      } else {
+        button.classList.add("wrong");
+        feedbackEl.className = "feedback wrong-text";
+        feedbackEl.textContent =
+          `不正解。正しくは ${current.func} ${current.angle.rad} = ${current.answer} です。`;
+      }
+
+      updateStats();
+    }
+
+    function handleTimeUp() {
+      if (!current || current.answered || quizFinished) return;
+
+      current.answered = true;
+      disableChoicesAndShowAnswer();
+      feedbackEl.className = "feedback timeup-text";
+      feedbackEl.textContent =
+        `時間切れです。正しくは ${current.func} ${current.angle.rad} = ${current.answer} です。`;
+      updateStats();
+    }
+
+    function nextQuestionOrFinish() {
+      if (quizFinished) {
+        restartQuiz();
+        return;
+      }
+
+      if (current && !current.answered) {
+        stopTimer();
+        current.answered = true;
+        disableChoicesAndShowAnswer();
+        feedbackEl.className = "feedback timeup-text";
+        feedbackEl.textContent =
+          `この問題は未回答です。正しくは ${current.func} ${current.angle.rad} = ${current.answer} です。`;
+        updateStats();
+        return;
+      }
+
+      questionNumber++;
+
+      if (questionNumber > QUESTION_LIMIT) {
+        finishQuiz();
+      } else {
+        newQuestion();
+      }
+    }
+
+    function finishQuiz() {
+      stopTimer();
+      quizFinished = true;
+      current = null;
+
+      questionCardEl.style.display = "none";
+      resultEl.classList.add("show");
+      finalScoreEl.textContent = correctCount;
+
+      const rate = Math.round((correctCount / QUESTION_LIMIT) * 100);
+      rateEl.textContent = `${rate}%`;
+
+      if (correctCount === 5) {
+        resultMessageEl.textContent = "満点です！代表角の三角比はかなり定着しています。";
+      } else if (correctCount >= 3) {
+        resultMessageEl.textContent = "よくできています。符号と象限を意識して復習しましょう。";
+      } else {
+        resultMessageEl.textContent = "代表角と値の対応をもう一度確認しましょう。";
+      }
+
+      feedbackEl.className = "feedback";
+      feedbackEl.textContent = "「最初から」または「もう一度挑戦」で再スタートできます。";
+      nextBtn.textContent = "もう一度挑戦";
+      timeLeft = 0;
+      updateTimerView();
+    }
+
+    function restartQuiz() {
+      stopTimer();
+      questionNumber = 1;
+      correctCount = 0;
+      quizFinished = false;
+      updateStats();
+      newQuestion();
+    }
+
+    nextBtn.addEventListener("click", nextQuestionOrFinish);
+    restartBtn.addEventListener("click", restartQuiz);
+
+    modeEl.addEventListener("change", restartQuiz);
+
+    showDegreeEl.addEventListener("change", () => {
+      if (current) {
+        degreeHintEl.textContent = showDegreeEl.checked ? `ヒント：${current.angle.deg}°` : "";
+      }
+    });
+
+    restartQuiz();
+  </script>
+</body>
+</html>
